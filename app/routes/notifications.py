@@ -9,7 +9,7 @@ api = Namespace('notifications', description='User notifications')
 
 @api.route('')
 class NotificationList(Resource):
-    @api.doc(security='Bearer')
+    @api.doc(security='basicAuth')
     @auth_required
     def get(self):
         """Get all notifications for the current user"""
@@ -35,7 +35,7 @@ class NotificationList(Resource):
 
 @api.route('/<int:notification_id>/read')
 class NotificationRead(Resource):
-    @api.doc(security='Bearer')
+    @api.doc(security='basicAuth')
     @auth_required
     def put(self, notification_id):
         """Mark a notification as read"""

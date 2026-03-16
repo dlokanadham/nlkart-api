@@ -20,7 +20,7 @@ product_model = api.model('DealerProduct', {
 
 @api.route('/products')
 class DealerProductList(Resource):
-    @api.doc(security='Bearer')
+    @api.doc(security='basicAuth')
     @role_required('Dealer')
     def get(self):
         """Get all products for the current dealer"""
@@ -37,7 +37,7 @@ class DealerProductList(Resource):
         finally:
             db.close()
 
-    @api.doc(security='Bearer')
+    @api.doc(security='basicAuth')
     @api.expect(product_model)
     @role_required('Dealer')
     def post(self):
@@ -98,7 +98,25 @@ class DealerProductList(Resource):
 
 @api.route('/products/<int:product_id>')
 class DealerProductDetail(Resource):
-    @api.doc(security='Bearer')
+    @api.doc(security='basicAuth')
+    @role_required('Dealer')
+    def get(self, product_id):
+        """Get a single product owned by the current dealer"""
+        db = get_db()
+        try:
+            product = db.query(Product).filter(
+                Product.ProductId == product_id,
+                Product.DealerId == g.current_user.UserId
+            ).first()
+
+            if not product:
+                return {'success': False, 'message': 'Product not found'}, 404
+
+            return {'success': True, 'data': product.to_dict()}, 200
+        finally:
+            db.close()
+
+    @api.doc(security='basicAuth')
     @api.expect(product_model)
     @role_required('Dealer')
     def put(self, product_id):
@@ -134,8 +152,8 @@ class DealerProductDetail(Resource):
             if 'stock' in data:
                 product.Stock = data['stock']
 
-            # If product was rejected, reset to pending on edit
-            if product.ApprovalStatus == 'Rejected':
+            # Reset to pending on edit (if not already approved)
+            if product.ApprovalStatus in ('Rejected', 'Pending'):
                 product.ApprovalStatus = 'Pending'
                 product.ReviewerNotes = None
                 product.ReviewedBy = None

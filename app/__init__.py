@@ -14,11 +14,9 @@ def create_app():
 
     # Flask-RESTX API with Swagger
     authorizations = {
-        'Bearer': {
-            'type': 'apiKey',
-            'in': 'header',
-            'name': 'Authorization',
-            'description': 'Enter your token as: Bearer <token>'
+        'basicAuth': {
+            'type': 'basic',
+            'description': 'Use your username and password (e.g. admin / Testing@123)'
         }
     }
 
@@ -29,7 +27,7 @@ def create_app():
         description='E-commerce API for NLKart - Browse, buy, and manage products',
         doc='/swagger',
         authorizations=authorizations,
-        security='Bearer'
+        security='basicAuth'
     )
 
     # Register namespaces (route groups)
@@ -43,6 +41,7 @@ def create_app():
     from app.routes.users import api as users_ns
     from app.routes.admin_utils import api as admin_utils_ns
     from app.routes.notifications import api as notifications_ns
+    from app.routes.wallet import api as wallet_ns
 
     api.add_namespace(auth_ns, path='/api/auth')
     api.add_namespace(products_ns, path='/api/products')
@@ -54,6 +53,7 @@ def create_app():
     api.add_namespace(users_ns, path='/api/admin')
     api.add_namespace(admin_utils_ns, path='/api/admin/utils')
     api.add_namespace(notifications_ns, path='/api/notifications')
+    api.add_namespace(wallet_ns, path='/api/wallet')
 
     # Health check
     @app.route('/api/health')

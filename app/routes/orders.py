@@ -19,15 +19,19 @@ order_model = api.model('CreateOrder', {
 
 @api.route('')
 class OrderList(Resource):
-    @api.doc(security='Bearer')
-    @role_required('EndUser')
+    @api.doc(security='basicAuth')
+    @role_required('EndUser', 'SupportAgent', 'Administrator')
     def get(self):
-        """Get all orders for the current user"""
+        """Get orders - all orders for SupportAgent/Admin, own orders for EndUser"""
         db = get_db()
         try:
-            orders = db.query(Order).filter(
-                Order.UserId == g.current_user.UserId
-            ).order_by(Order.CreatedAt.desc()).all()
+            role_name = g.current_user.role.RoleName if g.current_user.role else ''
+            if role_name in ('SupportAgent', 'Administrator'):
+                orders = db.query(Order).order_by(Order.CreatedAt.desc()).all()
+            else:
+                orders = db.query(Order).filter(
+                    Order.UserId == g.current_user.UserId
+                ).order_by(Order.CreatedAt.desc()).all()
 
             return {
                 'success': True,
@@ -36,7 +40,7 @@ class OrderList(Resource):
         finally:
             db.close()
 
-    @api.doc(security='Bearer')
+    @api.doc(security='basicAuth')
     @api.expect(order_model)
     @role_required('EndUser')
     def post(self):
@@ -174,7 +178,7 @@ class OrderList(Resource):
 
 @api.route('/<int:order_id>')
 class OrderDetail(Resource):
-    @api.doc(security='Bearer')
+    @api.doc(security='basicAuth')
     @role_required('EndUser')
     def get(self, order_id):
         """Get a specific order by ID"""

@@ -1,9 +1,10 @@
+import base64
 from flask import request, jsonify
 from flask_restx import Namespace, Resource, fields
 import bcrypt
 from app.database import get_db
 from app.models.user import User
-from app.middleware.auth import create_token, auth_required, get_current_user
+from app.middleware.auth import auth_required, get_current_user
 
 api = Namespace('auth', description='Authentication operations')
 
@@ -17,7 +18,7 @@ login_model = api.model('Login', {
 class Login(Resource):
     @api.expect(login_model)
     def post(self):
-        """Login with username and password, returns auth token"""
+        """Login with username and password, returns Basic Auth token"""
         data = request.get_json()
         if not data:
             return {'success': False, 'message': 'Request body is required'}, 400
@@ -49,14 +50,14 @@ class Login(Resource):
             if not password_valid:
                 return {'success': False, 'message': 'Invalid username or password'}, 401
 
-            # Create token
-            token = create_token(username)
+            # Return Basic Auth token (base64 of username:password)
+            basic_token = base64.b64encode(f"{username}:{password}".encode('utf-8')).decode('utf-8')
 
             return {
                 'success': True,
                 'message': 'Login successful',
                 'data': {
-                    'token': token,
+                    'token': basic_token,
                     'user': user.to_dict()
                 }
             }, 200
@@ -66,7 +67,7 @@ class Login(Resource):
 
 @api.route('/me')
 class Me(Resource):
-    @api.doc(security='Bearer')
+    @api.doc(security='basicAuth')
     def get(self):
         """Get current authenticated user info"""
         user, error = get_current_user()

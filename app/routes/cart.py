@@ -20,7 +20,7 @@ update_cart_model = api.model('UpdateCartItem', {
 
 @api.route('')
 class CartList(Resource):
-    @api.doc(security='Bearer')
+    @api.doc(security='basicAuth')
     @role_required('EndUser')
     def get(self):
         """Get all cart items for the current user"""
@@ -46,7 +46,7 @@ class CartList(Resource):
         finally:
             db.close()
 
-    @api.doc(security='Bearer')
+    @api.doc(security='basicAuth')
     @api.expect(cart_item_model)
     @role_required('EndUser')
     def post(self):
@@ -118,7 +118,7 @@ class CartList(Resource):
 
 @api.route('/<int:cart_item_id>')
 class CartItemResource(Resource):
-    @api.doc(security='Bearer')
+    @api.doc(security='basicAuth')
     @api.expect(update_cart_model)
     @role_required('EndUser')
     def put(self, cart_item_id):
@@ -161,7 +161,7 @@ class CartItemResource(Resource):
         finally:
             db.close()
 
-    @api.doc(security='Bearer')
+    @api.doc(security='basicAuth')
     @role_required('EndUser')
     def delete(self, cart_item_id):
         """Remove an item from the cart"""

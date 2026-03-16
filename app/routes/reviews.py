@@ -40,7 +40,7 @@ class ReviewList(Resource):
         finally:
             db.close()
 
-    @api.doc(security='Bearer')
+    @api.doc(security='basicAuth')
     @api.expect(review_model)
     @role_required('EndUser')
     def post(self, product_id):

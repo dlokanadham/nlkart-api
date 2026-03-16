@@ -6,7 +6,7 @@ api = Namespace('admin/utils', description='Admin utility operations')
 
 @api.route('/run-rating')
 class RunRating(Resource):
-    @api.doc(security='Bearer')
+    @api.doc(security='basicAuth')
     @role_required('Administrator')
     def post(self):
         """Run the rating recalculation utility (mock)"""
@@ -24,7 +24,7 @@ class RunRating(Resource):
 
 @api.route('/run-offers')
 class RunOffers(Resource):
-    @api.doc(security='Bearer')
+    @api.doc(security='basicAuth')
     @role_required('Administrator')
     def post(self):
         """Run the offer/discount application utility (mock)"""
@@ -43,7 +43,7 @@ class RunOffers(Resource):
 
 @api.route('/run-notifications')
 class RunNotifications(Resource):
-    @api.doc(security='Bearer')
+    @api.doc(security='basicAuth')
     @role_required('Administrator')
     def post(self):
         """Run the notification generation utility (mock)"""
@@ -61,7 +61,7 @@ class RunNotifications(Resource):
 
 @api.route('/run-all')
 class RunAll(Resource):
-    @api.doc(security='Bearer')
+    @api.doc(security='basicAuth')
     @role_required('Administrator')
     def post(self):
         """Run all utilities: ratings, offers, and notifications (mock)"""

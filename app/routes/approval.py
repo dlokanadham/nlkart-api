@@ -15,7 +15,7 @@ review_action_model = api.model('ReviewAction', {
 
 @api.route('/pending')
 class PendingProducts(Resource):
-    @api.doc(security='Bearer')
+    @api.doc(security='basicAuth')
     @role_required('Reviewer')
     def get(self):
         """Get all products pending review"""
@@ -33,9 +33,32 @@ class PendingProducts(Resource):
             db.close()
 
 
+@api.route('/product/<int:product_id>')
+class ReviewerProductDetail(Resource):
+    @api.doc(security='basicAuth')
+    @role_required('Reviewer')
+    def get(self, product_id):
+        """Get a single product for review (any status)"""
+        db = get_db()
+        try:
+            product = db.query(Product).filter(
+                Product.ProductId == product_id
+            ).first()
+
+            if not product:
+                return {'success': False, 'message': 'Product not found'}, 404
+
+            return {
+                'success': True,
+                'data': product.to_dict()
+            }, 200
+        finally:
+            db.close()
+
+
 @api.route('/approve/<int:product_id>')
 class ApproveProduct(Resource):
-    @api.doc(security='Bearer')
+    @api.doc(security='basicAuth')
     @api.expect(review_action_model)
     @role_required('Reviewer')
     def post(self, product_id):
@@ -87,7 +110,7 @@ class ApproveProduct(Resource):
 
 @api.route('/reject/<int:product_id>')
 class RejectProduct(Resource):
-    @api.doc(security='Bearer')
+    @api.doc(security='basicAuth')
     @api.expect(review_action_model)
     @role_required('Reviewer')
     def post(self, product_id):

@@ -29,7 +29,7 @@ update_user_model = api.model('UpdateUser', {
 
 @api.route('/users')
 class UserList(Resource):
-    @api.doc(security='Bearer')
+    @api.doc(security='basicAuth')
     @role_required('Administrator')
     def get(self):
         """Get all users"""
@@ -43,7 +43,7 @@ class UserList(Resource):
         finally:
             db.close()
 
-    @api.doc(security='Bearer')
+    @api.doc(security='basicAuth')
     @api.expect(user_model)
     @role_required('Administrator')
     def post(self):
@@ -108,7 +108,7 @@ class UserList(Resource):
 
 @api.route('/users/<int:user_id>')
 class UserDetail(Resource):
-    @api.doc(security='Bearer')
+    @api.doc(security='basicAuth')
     @api.expect(update_user_model)
     @role_required('Administrator')
     def put(self, user_id):
@@ -166,7 +166,7 @@ class UserDetail(Resource):
 
 @api.route('/users/<int:user_id>/toggle')
 class UserToggle(Resource):
-    @api.doc(security='Bearer')
+    @api.doc(security='basicAuth')
     @role_required('Administrator')
     def put(self, user_id):
         """Toggle user active/inactive status"""
@@ -200,7 +200,7 @@ class UserToggle(Resource):
 
 @api.route('/roles')
 class RoleList(Resource):
-    @api.doc(security='Bearer')
+    @api.doc(security='basicAuth')
     @role_required('Administrator')
     def get(self):
         """Get all roles"""
