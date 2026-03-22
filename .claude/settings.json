@@ -1,0 +1,26 @@
+{
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Bash",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "echo \"$CLAUDE_TOOL_ARG_command\" | python -c \"import sys; cmd=sys.stdin.read().lower(); blocked=['rm -rf','drop table','drop database','truncate','--force','--no-verify','format c']; matches=[b for b in blocked if b in cmd]; sys.exit(2) if matches else sys.exit(0)\""
+          }
+        ]
+      }
+    ],
+    "PostToolUse": [
+      {
+        "matcher": "Edit|Write",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "if echo \"$CLAUDE_TOOL_ARG_file_path\" | grep -q '\\.py$'; then python -m ruff check \"$CLAUDE_TOOL_ARG_file_path\" --fix 2>&1; RESULT=$?; if [ $RESULT -ne 0 ]; then echo 'LINT ERRORS: Please fix the above issues' >&2; exit 2; fi; exit 0; else exit 0; fi"
+          }
+        ]
+      }
+    ]
+  }
+}
