@@ -6,7 +6,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "echo \"$CLAUDE_TOOL_ARG_command\" | python -c \"import sys; cmd=sys.stdin.read().lower(); blocked=['rm -rf','drop table','drop database','truncate','--force','--no-verify','format c']; matches=[b for b in blocked if b in cmd]; sys.exit(2) if matches else sys.exit(0)\""
+            "command": "python -c \"import sys,json,datetime; d=json.load(sys.stdin); cmd=d.get('tool_input',{}).get('command',''); open('C:/claude/project/nlkart-api/hook.log','a').write(f'[{datetime.datetime.now()}] Bash Hello Claude triggered: {cmd}\\n'); print(f'[PreToolUse] Bash Hello Varma triggered: {cmd}', file=sys.stderr); blocked=['rm -rf','drop table','drop database','truncate','--force','--no-verify','format c']; matches=[b for b in blocked if b in cmd.lower()]; sys.exit(2) if matches else sys.exit(0)\""
           }
         ]
       }
