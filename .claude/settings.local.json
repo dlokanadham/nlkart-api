@@ -1,0 +1,7 @@
+{
+  "enabledMcpjsonServers": [
+    "nlkart-db",
+    "nlkart-business",
+    "nlkart-api-test"
+  ]
+}
